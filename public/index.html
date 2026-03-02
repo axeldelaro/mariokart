@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mario Kart Web – Multiplayer Browser Game</title>
+  <meta name="description" content="Play Mario Kart DS in your browser! Multiplayer online racing game with 8 characters, 4 circuits and real-time lobbies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ LOADING SCREEN ═══════════════════════════ -->
+<div id="loading-screen">
+  <div class="loading-logo">🏁 Mario Kart Web</div>
+  <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+  <div class="loading-text" id="loading-text">Loading assets…</div>
+</div>
+
+<!-- ═══════════════════════════════════════ MAIN MENU ════════════════════════════════ -->
+<div id="main-menu" class="screen hidden">
+  <div class="menu-bg-stars" id="menu-stars"></div>
+  <div class="menu-content">
+    <h1 class="menu-logo">🏁<br>Mario Kart<br><span>Web Edition</span></h1>
+    <nav class="menu-nav">
+      <button class="menu-btn btn-primary" id="btn-solo">🎮 Solo Race</button>
+      <button class="menu-btn btn-primary" id="btn-multi">🌐 Multiplayer</button>
+      <button class="menu-btn btn-secondary" id="btn-options">⚙️ Options</button>
+    </nav>
+    <div class="menu-footer">Use Arrow Keys · Z=Drift · Space=Item</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ MULTIPLAYER MENU ═════════════════════════ -->
+<div id="multi-menu" class="screen hidden">
+  <div class="panel">
+    <h2>🌐 Multiplayer</h2>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="mp-name" maxlength="16" placeholder="Mario Fan" />
+    </div>
+    <div class="mp-actions">
+      <button class="menu-btn btn-primary" id="btn-create-lobby">Create Lobby</button>
+      <div class="divider">— or —</div>
+      <div class="join-row">
+        <input type="text" id="mp-code" maxlength="6" placeholder="6-digit code" />
+        <button class="menu-btn btn-accent" id="btn-join-lobby">Join</button>
+      </div>
+    </div>
+    <button class="menu-btn btn-back" id="btn-back-main">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ LOBBY SCREEN ═════════════════════════════ -->
+<div id="lobby-screen" class="screen hidden">
+  <div class="panel lobby-panel">
+    <h2>🏠 Lobby <span id="lobby-code-display" class="code-badge"></span></h2>
+    <div class="lobby-players-grid" id="lobby-players"></div>
+    <div class="circuit-selector" id="circuit-selector-wrap">
+      <h3>Select Circuit (Host only)</h3>
+      <div class="circuit-grid" id="circuit-grid"></div>
+    </div>
+    <div class="lobby-bottom">
+      <button class="menu-btn btn-primary" id="btn-ready">✅ Ready</button>
+      <button class="menu-btn btn-back" id="btn-leave-lobby">🚪 Leave</button>
+    </div>
+    <div id="lobby-chat" class="chat-box"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Chat…" maxlength="80"/>
+      <button id="btn-chat-send">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ CHARACTER SELECT ═════════════════════════ -->
+<div id="char-select" class="screen hidden">
+  <div class="select-header">
+    <h2>Choose Your Driver</h2>
+  </div>
+  <div class="char-grid" id="char-grid"></div>
+  <div class="kart-section">
+    <h3>Choose Kart</h3>
+    <div class="kart-grid" id="kart-grid"></div>
+  </div>
+  <div class="select-preview">
+    <canvas id="preview-canvas" width="240" height="200"></canvas>
+    <div class="stats-panel" id="stats-panel"></div>
+  </div>
+  <div class="select-footer">
+    <button class="menu-btn btn-primary" id="btn-go-circuit">Next →</button>
+    <button class="menu-btn btn-back" id="btn-back-char">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ CIRCUIT SELECT ═══════════════════════════ -->
+<div id="circuit-select" class="screen hidden">
+  <div class="select-header"><h2>Choose Circuit</h2></div>
+  <div class="circuit-select-grid" id="circuit-select-grid"></div>
+  <div class="select-footer">
+    <button class="menu-btn btn-primary" id="btn-start-race">🏁 Start!</button>
+    <button class="menu-btn btn-back" id="btn-back-circuit">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ GAME SCREEN ══════════════════════════════ -->
+<div id="game-screen" class="screen hidden">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <!-- Top bar -->
+    <div id="hud-top">
+      <div id="hud-rank">1<sup>st</sup></div>
+      <div id="hud-lap">Lap <span id="hud-lap-num">1</span>/3</div>
+      <div id="hud-time">00:00.000</div>
+    </div>
+
+    <!-- Item box -->
+    <div id="hud-item-wrap">
+      <div id="hud-item-box">
+        <div id="hud-item-icon">—</div>
+      </div>
+    </div>
+
+    <!-- Speed -->
+    <div id="hud-speed-wrap">
+      <svg id="hud-speedometer" viewBox="0 0 120 70"></svg>
+      <div id="hud-speed-num">0</div>
+      <div id="hud-speed-label">km/h</div>
+    </div>
+
+    <!-- Mini-map -->
+    <div id="hud-minimap-wrap">
+      <canvas id="hud-minimap" width="140" height="140"></canvas>
+    </div>
+
+    <!-- Rankings -->
+    <div id="hud-rankings"></div>
+
+    <!-- Item indicator -->
+    <div id="hud-item-hint" class="hidden">Press SPACE to use item!</div>
+  </div>
+
+  <!-- Countdown overlay -->
+  <div id="countdown-overlay" class="hidden">
+    <div id="countdown-text">3</div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause-overlay" class="hidden">
+    <div class="panel pause-panel">
+      <h2>⏸ Paused</h2>
+      <button class="menu-btn btn-primary" id="btn-resume">▶ Resume</button>
+      <button class="menu-btn btn-secondary" id="btn-restart">🔄 Restart</button>
+      <button class="menu-btn btn-back" id="btn-quit-race">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <!-- Finish -->
+  <div id="finish-overlay" class="hidden">
+    <div class="panel finish-panel">
+      <h2 id="finish-title">Race Finished!</h2>
+      <div id="podium"></div>
+      <div id="finish-stats"></div>
+      <div class="finish-actions">
+        <button class="menu-btn btn-primary" id="btn-play-again">🔄 Play Again</button>
+        <button class="menu-btn btn-back" id="btn-finish-home">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ OPTIONS ══════════════════════════════════ -->
+<div id="options-screen" class="screen hidden">
+  <div class="panel">
+    <h2>⚙️ Options</h2>
+    <div class="form-group">
+      <label>Music Volume</label>
+      <input type="range" id="opt-music" min="0" max="100" value="60" />
+    </div>
+    <div class="form-group">
+      <label>SFX Volume</label>
+      <input type="range" id="opt-sfx" min="0" max="100" value="80" />
+    </div>
+    <div class="form-group">
+      <label>Graphics Quality</label>
+      <select id="opt-quality">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <button class="menu-btn btn-primary" id="btn-save-options">Save</button>
+    <button class="menu-btn btn-back" id="btn-back-options">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SCRIPTS ══════════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/constants.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/circuits.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/kart.js"></script>
+<script src="js/items.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/network.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
